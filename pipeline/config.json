@@ -1,17 +1,232 @@
 {
   "queries": {
-    "A1": "statistical learning theory generalization bounds", "A2": "stochastic optimization machine learning", "A3": "self supervised active semi supervised learning", "A4": "representation transfer continual learning", "A5": "Bayesian inference probabilistic machine learning", "A6": "causal discovery causal inference machine learning",
-    "B1": "neural network architecture attention state space models", "B2": "generative modeling diffusion variational autoencoder", "B3": "graph neural networks probabilistic graphical models", "B4": "foundation models large language models", "B5": "neuro symbolic artificial intelligence",
-    "C1": "computer vision object detection image segmentation", "C2": "natural language processing language understanding", "C3": "speech recognition audio machine learning", "C4": "multimodal learning vision language", "C5": "information retrieval recommender systems knowledge graphs", "C6": "time series forecasting tabular machine learning",
-    "D1": "automated reasoning search planning", "D2": "reinforcement learning optimal control", "D3": "AI agents multi agent systems", "D4": "robotics embodied intelligence robot learning", "D5": "world models model based reinforcement learning simulation",
-    "E1": "machine learning robustness uncertainty calibration interpretability", "E2": "machine learning benchmark evaluation dataset", "E3": "human centered AI fairness human computer interaction", "F1": "efficient machine learning inference model compression systems", "F2": "federated learning differential privacy distributed learning", "G1": "scientific machine learning AI for science physics informed neural networks", "G2": "computational neuroscience cognitive artificial intelligence"
+    "A1": "statistical learning theory generalization bounds",
+    "A2": "stochastic optimization machine learning",
+    "A3": "self supervised active semi supervised learning",
+    "A4": "representation transfer continual learning",
+    "A5": "Bayesian inference probabilistic machine learning",
+    "A6": "causal discovery causal inference machine learning",
+    "B1": "neural network architecture attention state space models",
+    "B2": "generative modeling diffusion variational autoencoder",
+    "B3": "graph neural networks probabilistic graphical models",
+    "B4": "foundation models large language models",
+    "B5": "neuro symbolic artificial intelligence",
+    "C1": "computer vision object detection image segmentation",
+    "C2": "natural language processing language understanding",
+    "C3": "speech recognition audio machine learning",
+    "C4": "multimodal learning vision language",
+    "C5": "information retrieval recommender systems knowledge graphs",
+    "C6": "time series forecasting tabular machine learning",
+    "D1": "automated reasoning search planning",
+    "D2": "reinforcement learning optimal control",
+    "D3": "AI agents multi agent systems",
+    "D4": "robotics embodied intelligence robot learning",
+    "D5": "world models model based reinforcement learning simulation",
+    "E1": "machine learning robustness uncertainty calibration interpretability",
+    "E2": "machine learning benchmark evaluation dataset",
+    "E3": "human centered AI fairness human computer interaction",
+    "F1": "efficient machine learning inference model compression systems",
+    "F2": "federated learning differential privacy distributed learning",
+    "G1": "scientific machine learning AI for science physics informed neural networks",
+    "G2": "computational neuroscience cognitive artificial intelligence"
   },
-  "arxiv_categories": ["cs.AI", "cs.LG", "stat.ML", "cs.CL", "cs.CV", "cs.RO", "cs.IR", "cs.NE", "cs.MA", "cs.SD", "cs.HC"],
-  "openreview_venues": ["ICLR.cc/2025/Conference", "ICLR.cc/2026/Conference"],
-  "default_days": 30,
+  "arxiv_categories": [
+    "cs.AI",
+    "cs.LG",
+    "stat.ML",
+    "cs.CL",
+    "cs.CV",
+    "cs.RO",
+    "cs.IR",
+    "cs.NE",
+    "cs.MA",
+    "cs.SD",
+    "cs.HC"
+  ],
+  "openreview_venues": [
+    "ICLR.cc/2025/Conference",
+    "ICLR.cc/2026/Conference"
+  ],
+  "default_days": 7,
   "per_field": 30,
   "arxiv_limit": 100,
   "openreview_limit": 50,
   "github_limit": 50,
-  "max_public_papers": 25000
+  "max_public_papers": 25000,
+  "phrases": {
+    "A1": [
+      "statistical learning theory",
+      "generalization bounds",
+      "PAC Bayes",
+      "sample complexity"
+    ],
+    "A2": [
+      "stochastic gradient descent",
+      "machine learning optimization",
+      "nonconvex optimization",
+      "adaptive gradient methods"
+    ],
+    "A3": [
+      "self supervised learning",
+      "semi supervised learning",
+      "active learning",
+      "weak supervision"
+    ],
+    "A4": [
+      "representation learning",
+      "transfer learning",
+      "continual learning",
+      "domain adaptation"
+    ],
+    "A5": [
+      "Bayesian inference",
+      "variational inference",
+      "probabilistic graphical models",
+      "posterior approximation"
+    ],
+    "A6": [
+      "causal inference",
+      "causal discovery",
+      "causal representation learning",
+      "causal effect estimation"
+    ],
+    "B1": [
+      "neural network architecture",
+      "transformer architecture",
+      "state space models",
+      "attention mechanism"
+    ],
+    "B2": [
+      "diffusion models",
+      "generative models",
+      "variational autoencoders",
+      "normalizing flows"
+    ],
+    "B3": [
+      "graph neural networks",
+      "graph representation learning",
+      "probabilistic graphical models",
+      "message passing neural networks"
+    ],
+    "B4": [
+      "foundation models",
+      "large language models",
+      "vision foundation models",
+      "in context learning"
+    ],
+    "B5": [
+      "neuro symbolic AI",
+      "neural symbolic reasoning",
+      "symbolic artificial intelligence",
+      "automated theorem proving"
+    ],
+    "C1": [
+      "computer vision",
+      "object detection",
+      "image segmentation",
+      "image classification"
+    ],
+    "C2": [
+      "natural language processing",
+      "language models",
+      "machine translation",
+      "language understanding"
+    ],
+    "C3": [
+      "speech recognition",
+      "speech synthesis",
+      "audio representation learning",
+      "audio language model"
+    ],
+    "C4": [
+      "multimodal learning",
+      "vision language models",
+      "multimodal representation",
+      "cross modal retrieval"
+    ],
+    "C5": [
+      "information retrieval",
+      "recommender systems",
+      "knowledge graphs",
+      "retrieval augmented generation"
+    ],
+    "C6": [
+      "time series forecasting",
+      "time series foundation models",
+      "tabular machine learning",
+      "spatiotemporal forecasting"
+    ],
+    "D1": [
+      "automated reasoning",
+      "AI planning",
+      "neural theorem proving",
+      "language model reasoning"
+    ],
+    "D2": [
+      "reinforcement learning",
+      "model predictive control",
+      "policy optimization",
+      "offline reinforcement learning"
+    ],
+    "D3": [
+      "AI agents",
+      "multi agent systems",
+      "language model agents",
+      "tool using agents"
+    ],
+    "D4": [
+      "robot learning",
+      "embodied AI",
+      "robotics",
+      "robot manipulation"
+    ],
+    "D5": [
+      "world models",
+      "model based reinforcement learning",
+      "latent dynamics models",
+      "learned simulators"
+    ],
+    "E1": [
+      "AI safety",
+      "machine learning robustness",
+      "uncertainty quantification",
+      "mechanistic interpretability"
+    ],
+    "E2": [
+      "machine learning benchmark",
+      "AI evaluation",
+      "language model evaluation",
+      "data centric AI"
+    ],
+    "E3": [
+      "human centered AI",
+      "algorithmic fairness",
+      "human AI interaction",
+      "AI governance"
+    ],
+    "F1": [
+      "efficient inference",
+      "model compression",
+      "machine learning systems",
+      "quantization neural networks"
+    ],
+    "F2": [
+      "federated learning",
+      "differential privacy",
+      "distributed machine learning",
+      "privacy preserving machine learning"
+    ],
+    "G1": [
+      "scientific machine learning",
+      "AI for science",
+      "physics informed neural networks",
+      "neural operators"
+    ],
+    "G2": [
+      "computational neuroscience",
+      "neuroAI",
+      "neural coding",
+      "cognitive architecture"
+    ]
+  }
 }

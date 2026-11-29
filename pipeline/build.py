@@ -5,6 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote
 import requests
+import v02
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -185,7 +186,7 @@ def deduplicate(rows):
         old=next((r for r in g if r.get('id')),None)
         if old:
             base['id']=old['id']
-            for k in ('fields','contributions','open_problem_candidate','classification','contribution_review','field_review'):
+            for k in ('fields','contributions','open_problem_candidate','classification','contribution_review','field_review','relevance','research_signals'):
                 if k in old: base[k]=old[k]
         else:
             key=next((base.get(k) for k in ('doi','arxiv_id','openalex_id','openreview_id') if base.get(k)),norm(base.get('title',''))+str(base.get('authors')))
@@ -267,7 +268,7 @@ def outputs(rows,domains,repos,report,args):
     for r in rows:
         pid=r['id']; source=[{'source':s['source'],'id':s['id'],'url':s['url']} for s in r.get('sources',[])]; 
         for f in r['fields']: edge(pid,f['id'],'classified_as',source,status=f['status'],score=f.get('score'))
-        for c in r['contributions']: edge(pid,'contribution:'+c['id'],'contribution_candidate' if c['status']=='candidate' else 'contributes',source,status=c['status'])
+        for c in r['contributions']: edge(pid,'contribution:'+c['id'],'contribution_candidate' if c['status']=='candidate' else 'contributes',source,status=c['status'],claim_evidence=c.get('evidence'))
         for i in r.get('institutions',[]): node(i['id'],'institution',i.get('name') or i['id']); edge(pid,i['id'],'author_affiliation',source)
         for u in r.get('repositories',[]): node(u,'repository',u.split('github.com/')[-1]); edge(pid,u,'mentions_repository',source,status='candidate')
         for ref in r.get('references',[]):
@@ -275,25 +276,41 @@ def outputs(rows,domains,repos,report,args):
     return index,{'manifest':manifest,'nodes':list(nodes.values()),'edges':edges}
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--root',type=Path,default=ROOT); ap.add_argument('--config',type=Path); ap.add_argument('--since'); ap.add_argument('--until',default=NOW.date().isoformat()); ap.add_argument('--per-field',type=int); ap.add_argument('--arxiv-limit',type=int); ap.add_argument('--openreview-limit',type=int); ap.add_argument('--sources',default='openalex,arxiv'); ap.add_argument('--classifier',choices=['lexical','hybrid'],default='lexical'); ap.add_argument('--fixture',type=Path,help='Offline normalized synthetic fixture. Never publish.'); ap.add_argument('--output',type=Path); ap.add_argument('--github',action='store_true'); args=ap.parse_args()
-    cfg=load(args.config or ROOT/'pipeline/config.json'); args.since=args.since or (NOW-dt.timedelta(days=cfg['default_days'])).date().isoformat(); args.per_field=args.per_field or cfg['per_field']; args.arxiv_limit=args.arxiv_limit or cfg['arxiv_limit']; args.openreview_limit=args.openreview_limit or cfg['openreview_limit']; args.sources=args.sources.split(',')
+    ap=argparse.ArgumentParser(); ap.add_argument('--mode',choices=['historical','incremental'],default='incremental'); ap.add_argument('--audit-dir',type=Path); ap.add_argument('--root',type=Path,default=ROOT); ap.add_argument('--config',type=Path); ap.add_argument('--since'); ap.add_argument('--until',default=NOW.date().isoformat()); ap.add_argument('--per-field',type=int); ap.add_argument('--arxiv-limit',type=int); ap.add_argument('--openreview-limit',type=int); ap.add_argument('--sources',default='openalex,arxiv'); ap.add_argument('--classifier',choices=['lexical','hybrid'],default='lexical'); ap.add_argument('--fixture',type=Path,help='Offline normalized synthetic fixture. Never publish.'); ap.add_argument('--output',type=Path); ap.add_argument('--github',action='store_true'); args=ap.parse_args()
+    cfg=load(args.config or ROOT/'pipeline/config.json');
+    if args.mode=='historical' and not args.since: ap.error('historical requires --since')
+    args.since=args.since or (NOW-dt.timedelta(days=cfg['default_days'])).date().isoformat(); args.per_field=cfg['per_field'] if args.per_field is None else args.per_field; args.arxiv_limit=cfg['arxiv_limit'] if args.arxiv_limit is None else args.arxiv_limit; args.openreview_limit=cfg['openreview_limit'] if args.openreview_limit is None else args.openreview_limit; args.sources=args.sources.split(',')
     if any(s not in {'openalex','arxiv','openreview'} for s in args.sources): ap.error('unknown source')
     if dt.date.fromisoformat(args.since)>dt.date.fromisoformat(args.until): ap.error('invalid date window')
     if min(args.per_field,args.arxiv_limit,args.openreview_limit)<1: ap.error('limits must be positive')
-    domains=load(args.root/'ai_research_atlas_data_2026.json')['domains']; output=args.output or args.root/'data/research'
+    if args.per_field>200 or args.arxiv_limit>500 or args.openreview_limit>200: ap.error('per run limits: per-field 200, arxiv 500, openreview 200')
+    if len(v02.windows(args.since,args.until,args.mode))>5: ap.error('maximum five calendar years per run')
+    domains=load(args.root/'ai_research_atlas_data_2026.json')['domains']; output=args.output or args.root/'staging/research'
     if args.fixture and (not args.output or output.resolve()==(args.root/'data/research').resolve()): ap.error('fixture requires a separate --output directory')
     prev=load(output/'index.json') if (output/'index.json').exists() and not args.fixture else {'papers':[],'repositories':[]}
     if prev.get('manifest',{}).get('mode')=='offline-test': raise SystemExit('Refusing to reuse a synthetic index')
     if args.fixture: rows=load(args.fixture); report=[{'source':'synthetic','status':'test','received':len(rows)}]; client=None
-    else: rows,report,client=collect(args,cfg,domains)
+    else: rows,report,client=v02.collect(sys.modules[__name__],args,cfg,domains)
+    audit_path=args.audit_dir or output.parent/'research-audit'
+    dump(audit_path/'source-report.json',report)
     rows=[r for r in rows if r.get('title') and r.get('sources')]
     if not rows: raise SystemExit('No usable records fetched; existing index preserved. See source errors.')
+    if prev['papers'] and prev.get('manifest',{}).get('pipeline_version')!=v02.VERSION: raise SystemExit('V0.1 index cannot be promoted: use separate --output and rebuild from sources.')
     merged=deduplicate(prev['papers']+rows)
     if len(merged)>cfg['max_public_papers']: raise SystemExit('Public corpus safety cap reached; use sharded output before expanding. Existing index preserved.')
-    classify(merged,domains,args.classifier); apply_reviews(merged,args.root/'pipeline/reviews.json',domains)
+    v02.classify(sys.modules[__name__],merged,domains,args.classifier,cfg); apply_reviews(merged,args.root/'pipeline/reviews.json',domains)
+    versions=v02.version_candidates(sys.modules[__name__],merged)
+    quality=v02.audit(sys.modules[__name__],merged,versions,report,len(prev['papers']),len(rows),audit_path)
+    merged=[r for r in merged if r['relevance']['status']=='accepted_candidate']
+    if not merged: raise SystemExit('No relevant candidates; audit files written; previous index preserved.')
     if args.github and not args.fixture: repos,gh_report=enrich_repos(merged,client,cfg,prev['repositories']); report.append(gh_report)
     else: repos=prev['repositories']
     index,graph=outputs(merged,domains,repos,report,args)
+    index['manifest'].update(pipeline_version=v02.VERSION,collection_mode=args.mode,quality=quality,coverage='Capped, relevance-gated candidate corpus; not a census. Field/contribution labels are unreviewed unless marked reviewed. Historical windows use relevance-ranked OpenAlex samples and recent-first arXiv samples per year. OpenReview venue samples are not date filtered. Counts are not calibrated research trends.')
+    accepted_ids={r['id'] for r in merged}
+    index['version_candidates']=[v for v in versions if all(pid in accepted_ids for pid in v['papers'])]
+    for v in index['version_candidates']:
+        graph['edges'].append({'source':v['papers'][0],'target':v['papers'][1],'relation':'possible_version_of','status':'candidate','evidence':v['basis']})
     if len({r['id'] for r in index['papers']})!=len(index['papers']): raise SystemExit('Duplicate public IDs; output preserved')
     ids={n['id'] for n in graph['nodes']}; assert all(e['source'] in ids and e['target'] in ids for e in graph['edges'])
     dump(output/'graph.json',graph); dump(output/'index.json',index); dump(output/'manifest.json',index['manifest'])
