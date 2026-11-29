@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Historical = per calendar year; incremental = rolling recent days
+        description: Historical (full conference edition years) or incremental (journals only)
         type: choice
         options: [historical, incremental]
         default: historical
@@ -15,19 +15,19 @@ on:
         description: End YYYY-MM-DD (blank = current UTC date)
         type: string
         required: false
-      per_field:
-        description: OpenAlex cap per field per window
+      per_venue:
+        description: Max verified papers per venue per window (1-200)
         type: string
-        default: '20'
+        default: '10'
+      venues:
+        description: Comma-separated registry IDs; blank = all enabled venues
+        type: string
+        default: 'NeurIPS,ICML,ICLR,AISTATS,UAI,COLT,CVPR,ACL,EMNLP,JMLR,TPAMI,AOS,JRSSB,BA'
       classifier:
         description: Hybrid downloads a public sentence embedding model
         type: choice
         options: [hybrid, lexical]
         default: hybrid
-      openreview:
-        description: Include separate configured OpenReview venue samples
-        type: boolean
-        default: false
   schedule:
     - cron: '17 4 * * *'
 permissions:
@@ -55,38 +55,35 @@ jobs:
         run: pip install 'sentence-transformers>=3,<6'
       - name: Offline regression tests
         run: python -m unittest discover -s tests -p 'test_atlas_pipeline*.py'
-      - name: Collect and build V0.2 (staging only)
+      - name: Collect venue-first V0.3 (staging only)
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode || 'incremental' }}
           SINCE: ${{ inputs.since }}
           UNTIL: ${{ inputs.until }}
-          PER_FIELD: ${{ inputs.per_field }}
+          PER_VENUE: ${{ inputs.per_venue }}
+          VENUES: ${{ inputs.venues }}
           CLASSIFIER: ${{ inputs.classifier || vars.ATLAS_CLASSIFIER || 'hybrid' }}
-          INCLUDE_OPENREVIEW: ${{ inputs.openreview || vars.ATLAS_OPENREVIEW == 'true' }}
         run: |
           if [ "$CLASSIFIER" = hybrid ]; then python -c 'import sentence_transformers' || pip install 'sentence-transformers>=3,<6'; fi
-          mkdir -p staging/research
-          # Only reuse an explicitly published V0.2 index; never promote V0.1 automatically.
-          if [ -f data/research/index.json ]; then
-            python -c 'import json, pathlib, shutil; p=pathlib.Path("data/research/index.json"); m=json.loads(p.read_text())["manifest"]; shutil.copy2(p,"staging/research/index.json") if m.get("pipeline_version")=="atlas-v0.2.0" else None'
-          fi
-          args=(--mode "$MODE" --classifier "$CLASSIFIER" --per-field "${PER_FIELD:-20}" --github --output staging/research --audit-dir staging/audit)
+          args=(--mode "$MODE" --classifier "$CLASSIFIER" --per-venue "${PER_VENUE:-10}" --venues "$VENUES" --github --output staging/research --audit-dir staging/audit)
           if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
           if [ -n "$UNTIL" ]; then args+=(--until "$UNTIL"); fi
-          if [ "$INCLUDE_OPENREVIEW" = true ]; then args+=(--sources openalex,arxiv,openreview); fi
-          python pipeline/build.py "${args[@]}"
+          if [ -f data/research/index.json ]; then
+            if python -c 'import json; m=json.load(open("data/research/index.json", encoding="utf-8"))["manifest"]; assert m.get("pipeline_version")=="atlas-v0.3.0" and m.get("mode")=="live-api"'; then args+=(--previous data/research/index.json); fi
+          fi
+          python pipeline/venue_build.py "${args[@]}"
       - uses: actions/upload-artifact@v6
         with:
-          name: atlas-research-data-v02
+          name: atlas-research-data-v03
           path: staging/research/*.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: atlas-quality-audit-v02
+          name: atlas-quality-audit-v03
           path: staging/audit/*
           if-no-files-found: warn
           retention-days: 14

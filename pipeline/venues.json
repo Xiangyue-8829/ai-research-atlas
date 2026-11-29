@@ -1,0 +1,842 @@
+{
+  "version": "atlas-venue-registry-1",
+  "policy": "Editorial allowlist of flagship and specialist venues; not a universal ranking. Disabled sources cannot be collected. Journal identifiers are checked against API response.",
+  "venues": [
+    {
+      "id": "JMLR",
+      "name": "Journal of Machine Learning Research",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1532-4435",
+        "1533-7928"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "TMLR",
+      "name": "Transactions on Machine Learning Research",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2835-8856"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "MLJ",
+      "name": "Machine Learning",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0885-6125",
+        "1573-0565"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "AIJ",
+      "name": "Artificial Intelligence",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0004-3702",
+        "1872-7921"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "JAIR",
+      "name": "Journal of Artificial Intelligence Research",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1076-9757",
+        "1943-5037"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "NMI",
+      "name": "Nature Machine Intelligence",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2522-5839"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "TPAMI",
+      "name": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0162-8828",
+        "1939-3539"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "IJCV",
+      "name": "International Journal of Computer Vision",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0920-5691",
+        "1573-1405"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "TNNLS",
+      "name": "IEEE Transactions on Neural Networks and Learning Systems",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2162-237X",
+        "2162-2388"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "NN",
+      "name": "Neural Networks",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0893-6080",
+        "1879-2782"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "TACL",
+      "name": "Transactions of the Association for Computational Linguistics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2307-387X"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "CL",
+      "name": "Computational Linguistics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0891-2017",
+        "1530-9312"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "TRO",
+      "name": "IEEE Transactions on Robotics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1552-3098",
+        "1941-0468"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "IJRR",
+      "name": "International Journal of Robotics Research",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0278-3649",
+        "1741-3176"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "SCI_ROBOT",
+      "name": "Science Robotics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2470-9476"
+      ],
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "AOS",
+      "name": "Annals of Statistics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0090-5364",
+        "2168-8966"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "JASA",
+      "name": "Journal of the American Statistical Association",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0162-1459",
+        "1537-274X"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "JRSSB",
+      "name": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1369-7412",
+        "1467-9868"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "BIOMETRIKA",
+      "name": "Biometrika",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0006-3444",
+        "1464-3510"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "BA",
+      "name": "Bayesian Analysis",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1936-0975",
+        "1931-6690"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "STATCOMP",
+      "name": "Statistics and Computing",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0960-3174",
+        "1573-1375"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "JCGS",
+      "name": "Journal of Computational and Graphical Statistics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1061-8600",
+        "1537-2715"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "AOP",
+      "name": "Annals of Probability",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0091-1798",
+        "2168-894X"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "AAP",
+      "name": "Annals of Applied Probability",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1050-5164",
+        "2168-8737"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "TAC",
+      "name": "IEEE Transactions on Automatic Control",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0018-9286",
+        "1558-2523"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "AUTOMATICA",
+      "name": "Automatica",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0005-1098",
+        "1873-2836"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "TKDE",
+      "name": "IEEE Transactions on Knowledge and Data Engineering",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1041-4347",
+        "1558-2191"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "TKDD",
+      "name": "ACM Transactions on Knowledge Discovery from Data",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1556-4681",
+        "1556-472X"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "MP",
+      "name": "Mathematical Programming",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0025-5610",
+        "1436-4646"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "SIOPT",
+      "name": "SIAM Journal on Optimization",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1052-6234",
+        "1095-7189"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "SISC",
+      "name": "SIAM Journal on Scientific Computing",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1064-8275",
+        "1095-7197"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "JCP",
+      "name": "Journal of Computational Physics",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0021-9991",
+        "1090-2716"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "NCS",
+      "name": "Nature Computational Science",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "2662-8457"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "NEURON",
+      "name": "Neuron",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0896-6273",
+        "1097-4199"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "NNEURO",
+      "name": "Nature Neuroscience",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "1097-6256",
+        "1546-1726"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "NATURE",
+      "name": "Nature",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0028-0836",
+        "1476-4687"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "SCIENCE",
+      "name": "Science",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0036-8075",
+        "1095-9203"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "PNAS",
+      "name": "Proceedings of the National Academy of Sciences",
+      "kind": "journal",
+      "adapter": "openalex_issn",
+      "issns": [
+        "0027-8424",
+        "1091-6490"
+      ],
+      "scope": "cross_disciplinary",
+      "enabled": true
+    },
+    {
+      "id": "ICML",
+      "name": "International Conference on Machine Learning",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 235,
+        "2025": 267
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "AISTATS",
+      "name": "International Conference on Artificial Intelligence and Statistics",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 238,
+        "2025": 258
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "UAI",
+      "name": "Conference on Uncertainty in Artificial Intelligence",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 244,
+        "2025": 286
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "COLT",
+      "name": "Conference on Learning Theory",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 247,
+        "2025": 291
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "ALT",
+      "name": "Algorithmic Learning Theory",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 237,
+        "2025": 272,
+        "2026": 313
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "CoRL",
+      "name": "Conference on Robot Learning",
+      "kind": "conference",
+      "adapter": "pmlr",
+      "volumes": {
+        "2024": 270,
+        "2025": 305
+      },
+      "scope": "dedicated",
+      "enabled": true,
+      "official": "https://proceedings.mlr.press/"
+    },
+    {
+      "id": "ICLR",
+      "name": "International Conference on Learning Representations",
+      "kind": "conference",
+      "adapter": "openreview",
+      "official": "https://openreview.net/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "NeurIPS",
+      "name": "Neural Information Processing Systems",
+      "kind": "conference",
+      "adapter": "neurips",
+      "official": "https://proceedings.neurips.cc/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "CVPR",
+      "name": "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "kind": "conference",
+      "adapter": "cvf",
+      "official": "https://openaccess.thecvf.com/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "ICCV",
+      "name": "IEEE/CVF International Conference on Computer Vision",
+      "kind": "conference",
+      "adapter": "cvf",
+      "official": "https://openaccess.thecvf.com/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "ACL",
+      "name": "Annual Meeting of the Association for Computational Linguistics",
+      "kind": "conference",
+      "adapter": "acl",
+      "official": "https://aclanthology.org/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "EMNLP",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "kind": "conference",
+      "adapter": "acl",
+      "official": "https://aclanthology.org/",
+      "scope": "dedicated",
+      "enabled": true
+    },
+    {
+      "id": "AAAI",
+      "name": "AAAI Conference on Artificial Intelligence",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "IJCAI",
+      "name": "International Joint Conference on Artificial Intelligence",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "ECCV",
+      "name": "European Conference on Computer Vision",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "NAACL",
+      "name": "North American Chapter of the ACL",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "RSS",
+      "name": "Robotics: Science and Systems",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "ICRA",
+      "name": "International Conference on Robotics and Automation",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "IROS",
+      "name": "International Conference on Intelligent Robots and Systems",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "AAMAS",
+      "name": "Autonomous Agents and Multiagent Systems",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "ICAPS",
+      "name": "International Conference on Automated Planning and Scheduling",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "KR",
+      "name": "Principles of Knowledge Representation and Reasoning",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "KDD",
+      "name": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "ICDM",
+      "name": "IEEE International Conference on Data Mining",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "SIGIR",
+      "name": "ACM SIGIR Conference",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "WWW",
+      "name": "The Web Conference",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "ICASSP",
+      "name": "IEEE International Conference on Acoustics, Speech and Signal Processing",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "INTERSPEECH",
+      "name": "Interspeech",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "CHI",
+      "name": "ACM CHI Conference on Human Factors in Computing Systems",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "HRI",
+      "name": "ACM/IEEE International Conference on Human-Robot Interaction",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "FAccT",
+      "name": "ACM Conference on Fairness, Accountability, and Transparency",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "MLSys",
+      "name": "Conference on Machine Learning and Systems",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "OSDI",
+      "name": "Operating Systems Design and Implementation",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "SOSP",
+      "name": "Symposium on Operating Systems Principles",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "SP",
+      "name": "IEEE Symposium on Security and Privacy",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "USENIX Security",
+      "name": "USENIX Security Symposium",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "CCS",
+      "name": "ACM Conference on Computer and Communications Security",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "NDSS",
+      "name": "Network and Distributed System Security Symposium",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "SC",
+      "name": "International Conference for High Performance Computing, Networking, Storage and Analysis",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    },
+    {
+      "id": "AutoML",
+      "name": "International Conference on Automated Machine Learning",
+      "kind": "conference",
+      "adapter": null,
+      "scope": "cross_disciplinary",
+      "enabled": false,
+      "reason": "main-track source adapter pending verification"
+    }
+  ]
+}
