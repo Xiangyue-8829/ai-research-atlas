@@ -1,0 +1,82 @@
+name: Atlas literature pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Start date YYYY-MM-DD; blank = rolling 30 days'
+        required: false
+        type: string
+      per_field:
+        description: 'OpenAlex maximum per research field'
+        default: '30'
+        type: string
+      classifier:
+        description: 'Hybrid downloads a public sentence embedding model'
+        type: choice
+        options: [lexical, hybrid]
+        default: lexical
+      openreview:
+        description: 'Include configured OpenReview venue samples'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: atlas-literature-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - name: Optional semantic classifier
+        if: inputs.classifier == 'hybrid'
+        run: pip install 'sentence-transformers>=3,<6'
+      - name: Offline regression tests
+        run: python -m unittest discover -s tests -p 'test_atlas_pipeline.py'
+      - name: Collect and build
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SINCE: ${{ inputs.since }}
+          PER_FIELD: ${{ inputs.per_field }}
+          CLASSIFIER: ${{ inputs.classifier || vars.ATLAS_CLASSIFIER || 'lexical' }}
+          INCLUDE_OPENREVIEW: ${{ inputs.openreview || vars.ATLAS_OPENREVIEW == 'true' }}
+        run: |
+          if [ "$CLASSIFIER" = hybrid ]; then python -c 'import sentence_transformers' || pip install 'sentence-transformers>=3,<6'; fi
+          args=(--classifier "$CLASSIFIER" --per-field "${PER_FIELD:-30}" --github)
+          if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
+          if [ "$INCLUDE_OPENREVIEW" = true ]; then args+=(--sources openalex,arxiv,openreview); fi
+          python pipeline/build.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-research-data
+          path: data/research/*.json
+          retention-days: 14
+      - name: Publish generated data (optional)
+        env:
+          ATLAS_PUBLISH_TOKEN: ${{ secrets.ATLAS_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "$ATLAS_PUBLISH_TOKEN" ]; then
+            echo 'No publish token. Download artifact and commit data/research/ manually to accumulate and publish.'
+            exit 0
+          fi
+          git config user.name 'Atlas data bot'
+          git config user.email 'atlas-data-bot@users.noreply.github.com'
+          git add data/research/index.json data/research/graph.json data/research/manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: refresh Atlas literature index'
+          # Use a short-lived credential helper; never put credentials in the remote URL or print them.
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$ATLAS_PUBLISH_TOKEN"; }; f' push origin HEAD:"${GITHUB_REF_NAME}"
