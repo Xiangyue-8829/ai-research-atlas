@@ -55,7 +55,7 @@ jobs:
         run: pip install 'sentence-transformers>=3,<6'
       - name: Offline regression tests
         run: python -m unittest discover -s tests -p 'test_atlas_pipeline*.py'
-      - name: Collect venue-first V0.3 (staging only)
+      - name: Collect venue-first V0.3.1 (staging only)
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -71,19 +71,23 @@ jobs:
           if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
           if [ -n "$UNTIL" ]; then args+=(--until "$UNTIL"); fi
           if [ -f data/research/index.json ]; then
-            if python -c 'import json; m=json.load(open("data/research/index.json", encoding="utf-8"))["manifest"]; assert m.get("pipeline_version")=="atlas-v0.3.0" and m.get("mode")=="live-api"'; then args+=(--previous data/research/index.json); fi
+            if python -c 'import json; m=json.load(open("data/research/index.json", encoding="utf-8"))["manifest"]; assert m.get("pipeline_version")=="atlas-v0.3.1" and m.get("mode")=="live-api"'; then args+=(--previous data/research/index.json); fi
           fi
           python pipeline/venue_build.py "${args[@]}"
       - uses: actions/upload-artifact@v6
         with:
-          name: atlas-research-data-v03
+          name: atlas-research-data-v031
           path: staging/research/*.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: atlas-quality-audit-v03
+          name: atlas-quality-audit-v031
           path: staging/audit/*
           if-no-files-found: warn
           retention-days: 14
+      - name: Require all selected applicable venue samples
+        if: always()
+        run: |
+          python -c 'import json; from pathlib import Path; p=Path("staging/audit/coverage-gate.json"); assert p.is_file(), "Missing coverage report"; g=json.loads(p.read_text()); print(json.dumps(g, indent=2)); assert g["status"]=="pass", "INCOMPLETE VENUE COVERAGE: inspect audit artifact; do not publish"'

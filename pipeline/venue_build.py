@@ -6,7 +6,8 @@ from urllib.parse import urljoin,urlparse
 from bs4 import BeautifulSoup
 import build as b
 import v02
-VERSION='atlas-v0.3.0'
+import venue_recovery as recovery
+VERSION='atlas-v0.3.1'
 NONRESEARCH=re.compile(r'^(?:editorial\b|errat(?:um|a)\b|corrigendum\b|correction\b|retraction\b|front matter\b|preface\b|table of contents\b|author index\b|welcome message\b|proceedings of\b|list of reviewers\b|call for papers\b)',re.I)
 
 def research_title(s): return bool(s and len(s.strip())>5 and not NONRESEARCH.search(s.strip()))
@@ -56,19 +57,15 @@ def conf_lists(v,y):
         return [(f'https://aclanthology.org/volumes/{vol}/',rf'/{re.escape(vol)}\.[1-9]\d*/?') for vol in vols]
     return []
 def links_for(soup,index,pattern):
-    host=urlparse(index).netloc;out={}
-    for a in soup.find_all('a',href=True):
-        url=urljoin(index,a['href']);p=urlparse(url); title=b.clean(a.get_text(' ',strip=True))
-        if p.scheme=='https' and p.netloc==host and re.fullmatch(pattern,p.path,re.I) and research_title(title):out[url]=title
-    return out
+    return recovery.discover(soup,index,pattern,research_title)
 def meta(soup,name): return [b.clean(m.get('content')) for m in soup.find_all('meta',attrs={'name':name}) if m.get('content')]
 def conf_detail(client,v,y,url,title,index):
-    s=html(client,url);ts=meta(s,'citation_title');title=ts[0] if ts else title
+    s=html(client,url);ts=meta(s,'citation_title');heading=s.find('h1');title=ts[0] if ts else (title or (recovery.label(heading) if heading else ''))
     if not research_title(title):return None
     authors=meta(s,'citation_author');abstract=meta(s,'citation_abstract')
     if not abstract:
-        el=s.select_one('#abstract, .abstract, #abstract-text')
-        if el:abstract=[b.clean(el.get_text(' ',strip=True))]
+        value=recovery.section_abstract(s)
+        if value:abstract=[value]
     if not authors:
         el=s.select_one('.authors, #authors')
         if el:authors=[x.strip() for x in el.get_text(' ',strip=True).split(',') if x.strip()]
@@ -136,19 +133,10 @@ def collect(args,reg):
     out=[];report=[];client=b.Client();active=[v for v in reg['venues'] if v['enabled'] and (not args.venues or v['id'] in args.venues)]
     if not active:raise ValueError('No enabled venues selected')
     for lo,hi in v02.windows(args.since,args.until,args.mode):
-        y=int(lo[:4])
         for v in active:
-            rows=[];info={};status='ok'
-            try:
-                if v['kind']=='journal':journal(client,v,lo,hi,args.per_venue,rows,info)
-                elif args.mode=='incremental' or lo!=f'{y}-01-01' or hi!=f'{y}-12-31':info['not_configured']='Conference collection requires full edition-year window (historical)'
-                else:conference(client,v,y,args.per_venue,rows,info)
-                if info.get('not_configured'):status='skipped'
-                elif info.get('partial'):status='partial'
-                elif not rows:status='empty'
-            except Exception as e:status='partial' if rows else 'error';info['error']=str(e)[:250];print(f'WARNING {v["id"]} {y}: {str(e)[:200]}',file=sys.stderr)
-            out.extend(rows);report.append(dict(source=v['adapter'],venue_id=v['id'],query=v['name'],window={'from':lo,'to':hi},status=status,received=len(rows),cap=args.per_venue,cap_reached=len(rows)>=args.per_venue,**info))
-            print(f'{v["id"]} {y}: {status}, {len(rows)} records',flush=True)
+            rows,info=recovery.collect_one(sys.modules[__name__],client,v,lo,hi,args.per_venue,args.mode)
+            out.extend(rows);report.append(dict(source=v['adapter'],venue_id=v['id'],query=v['name'],window={'from':lo,'to':hi},received=len(rows),cap=args.per_venue,**info))
+            print(f'{v["id"]} {lo}: {info["status"]}, {len(rows)} records',flush=True)
     return out,report,client
 
 def merge(rows):
@@ -180,7 +168,10 @@ def gate(rows,reg):
         # cross-disciplinary outlets still need independent AI relevance signals.
         if any(allowed[p['venue_id']]['scope']=='dedicated' for p in valid):
             r['relevance']['status']='accepted_candidate';r['relevance']['venue_gate']='dedicated AI venue; topic label may be unassigned'
-        else:r['relevance']['venue_gate']='cross-disciplinary relevance filter retained'
+        else:
+            r['relevance']['venue_gate']='cross-disciplinary relevance filter retained'
+            if any(p['venue_id'] in {'AOS','JASA','JRSSB','BIOMETRIKA','BA','JCGS','STATCOMP'} for p in valid) and r['relevance']['status']=='rejected_candidate':
+                r['relevance']['status']='review';r['relevance']['venue_gate']='statistics foundation: uncertain relevance retained for review'
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['historical','incremental'],default='historical');ap.add_argument('--since');ap.add_argument('--until');ap.add_argument('--per-venue',type=int,default=10);ap.add_argument('--venues',default='');ap.add_argument('--classifier',choices=['hybrid','lexical'],default='hybrid');ap.add_argument('--github',action='store_true');ap.add_argument('--root',type=Path,default=b.ROOT);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--audit-dir',type=Path,required=True);ap.add_argument('--previous',type=Path);ap.add_argument('--fixture',type=Path);args=ap.parse_args()
@@ -198,10 +189,14 @@ def main():
     if args.fixture:rows=b.load(args.fixture);report=[{'source':'synthetic','status':'test','received':len(rows)}];client=None
     else:rows,report,client=collect(args,reg)
     b.dump(args.audit_dir/'source-report.json',report);b.dump(args.audit_dir/'venue-registry.json',reg)
+    coverage=recovery.completeness(report) if not args.fixture else {'status':'fixture','note':'Synthetic test only'}
+    b.dump(args.audit_dir/'coverage-gate.json',coverage)
     rows=[r for r in rows if r.get('title') and r.get('sources') and r.get('publication_proofs')]
     if not rows:raise SystemExit('No verified new records; inspect source-report.json. Prior public corpus unchanged.')
     merged=merge(prev['papers']+rows)
     if len(merged)>cfg['max_public_papers']:raise SystemExit('Public corpus cap reached; sharding required.')
+    enrichment=recovery.enrich_missing(sys.modules[__name__],client,merged) if not args.fixture else {}
+    b.dump(args.audit_dir/'abstract-enrichment.json',enrichment)
     v02.classify(b,merged,domains,args.classifier,cfg);b.apply_reviews(merged,args.root/'pipeline/reviews.json',domains);gate(merged,reg);versions=v02.version_candidates(b,merged);quality=v02.audit(b,merged,versions,report,len(prev['papers']),len(rows),args.audit_dir)
     accepted=[r for r in merged if r['relevance']['status']=='accepted_candidate']
     if not accepted:raise SystemExit('No relevant verified candidates; see audit.')
@@ -215,7 +210,7 @@ def main():
             graph['edges'].append({'source':r['id'],'target':nid,'relation':'published_at','status':'venue_verified','evidence':[p for p in r['publication_proofs'] if p['venue_id']==vid]})
     index['venues']=[{'id':v['id'],'name':v['name'],'kind':v['kind'],'enabled':v['enabled'],'count':venue_counts[v['id']]} for v in reg['venues']];index['venue_years']=[{'venue':v,'year':y,'count':n} for (v,y),n in sorted(venue_years.items())];pids={r['id'] for r in index['papers']};index['version_candidates']=[v for v in versions if all(pid in pids for pid in v['papers'])]
     for v in index['version_candidates']:graph['edges'].append({'source':v['papers'][0],'target':v['papers'][1],'relation':'possible_version_of','status':'candidate','evidence':v['basis']})
-    index['manifest'].update(pipeline_version=VERSION,venue_registry_version=reg['version'],collection_mode=args.mode,quality=quality,n_venues=len(venue_counts),coverage='Editorial venue allowlist; verified publication-source candidates, capped samples, not a census or ranking. Conference year is edition year, journal year publication year. Automated research labels are unreviewed. Journal metadata does not independently prove peer review.')
+    index['manifest'].update(pipeline_version=VERSION,venue_registry_version=reg['version'],collection_mode=args.mode,quality=quality,coverage_gate=coverage,abstract_enrichment=enrichment,n_venues=len(venue_counts),coverage='Editorial venue allowlist; verified publication-source candidates, capped samples, not a census or ranking. Conference year is edition year, journal year publication year. Automated research labels are unreviewed. Journal metadata does not independently prove peer review.')
     assert len(pids)==len(index['papers']) and all(e['source'] in ids and e['target'] in ids for e in graph['edges']) and all(r['publication_proofs'] for r in index['papers'])
     for name,obj in [('index.json',index),('graph.json',graph),('manifest.json',index['manifest'])]:b.dump(args.output/name,obj)
     print(f'Verified candidates: {len(accepted)}; venues: {len(venue_counts)}; nodes: {len(graph["nodes"])}; edges: {len(graph["edges"])}')
